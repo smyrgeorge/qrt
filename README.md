@@ -100,6 +100,22 @@ Decodes a captured video and extracts the original message:
 The decoder handles real-world conditions: camera-captured videos with motion blur, duplicates, and potentially missing
 frames.
 
+### Real-time Decoder: `decode_realtime.py`
+
+Decodes QR codes directly from a live camera feed:
+
+1. **Camera Selection**: Lists available cameras including iPhone (via Continuity Camera on macOS)
+2. **Live Detection**: Continuously scans for QR codes in the camera feed
+3. **Visual Feedback**: Displays bounding boxes around detected QR codes with status
+4. **Progress Tracking**: Shows real-time progress bar and statistics
+5. **Session Management**: Automatically detects new transfer sessions
+
+Features:
+
+- Visual overlay showing session ID, progress, and chunk count
+- Color-coded QR detection (green=valid, yellow=header, magenta=footer, red=error)
+- Keyboard controls for reset and save operations
+
 ## Setup
 
 ### Prerequisites
@@ -176,3 +192,39 @@ Decoder options:
 | `-s, --sample-rate` | Process every Nth frame (faster decoding)    | 1       |
 | `-v, --verbose`     | Print detailed progress                      | off     |
 | `--lenient`         | Continue with missing frames/checksum errors | off     |
+
+### Real-time Decoding
+
+List available cameras:
+
+```bash
+python src/decode_realtime.py -l
+```
+
+Start real-time decoder (interactive camera selection):
+
+```bash
+python src/decode_realtime.py
+```
+
+Use specific camera (e.g., iPhone via Continuity Camera):
+
+```bash
+python src/decode_realtime.py -c 1
+```
+
+Keyboard controls during real-time decoding:
+
+| Key | Action                              |
+|-----|-------------------------------------|
+| `q` | Quit                                |
+| `r` | Reset session (clear captured data) |
+| `s` | Save decoded message to file        |
+
+Real-time decoder options:
+
+| Option         | Description                     | Default              |
+|----------------|---------------------------------|----------------------|
+| `-c, --camera` | Camera index                    | interactive          |
+| `-l, --list`   | List cameras and exit           | -                    |
+| `-o, --output` | Output file for decoded message | timestamped filename |

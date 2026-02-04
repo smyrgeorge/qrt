@@ -1,5 +1,6 @@
 output.mp4
 captured_video.mov
+decoded_*
 
 # Created by https://www.toptal.com/developers/gitignore/api/python,intellij,macos,visualstudiocode
 # Edit at https://www.toptal.com/developers/gitignore?templates=python,intellij,macos,visualstudiocode
