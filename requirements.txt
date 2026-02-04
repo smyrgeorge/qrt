@@ -1,0 +1,4 @@
+qrcode[pil]==8.0
+lorem-text==2.1
+opencv-python==4.10.0.84
+pyzbar==0.1.9
