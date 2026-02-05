@@ -172,6 +172,7 @@ class QRTHeader:
     total_size: int
     encoding: str
     checksum: str  # CRC32 of full payload
+    channels: int = 1  # Number of parallel streams (for multi-stream mode)
 
     def encode(self) -> str:
         """Encode header frame to string."""
@@ -183,18 +184,22 @@ class QRTHeader:
             str(self.total_size),
             self.encoding,
             self.checksum,
+            str(self.channels),
         ])
 
     @staticmethod
     def decode(data: str) -> "QRTHeader":
         """Decode header frame from string."""
         parts = data.split(FIELD_SEPARATOR)
+        # Support both old (7 fields) and new (8 fields) format
+        channels = int(parts[7]) if len(parts) > 7 else 1
         return QRTHeader(
             session_id=parts[2],
             total_chunks=int(parts[3]),
             total_size=int(parts[4]),
             encoding=parts[5],
             checksum=parts[6],
+            channels=channels,
         )
 
 

@@ -77,7 +77,7 @@ QRT1|END|<session_id>|<checksum>
 
 ### Encoder: `generate_qr_video.py`
 
-Generates a QR code video from text input:
+Generates a QR code video from text input (single stream):
 
 1. **Text Input**: Accepts text directly or generates Lorem Ipsum placeholder text
 2. **Protocol Framing**: Wraps data in QRT protocol with header, data frames, and footer
@@ -85,6 +85,25 @@ Generates a QR code video from text input:
 4. **Video Assembly**: Uses ffmpeg to combine all QR code frames into a single video file
 
 The output is an MP4 video where each frame displays a QR code containing a protocol-wrapped chunk.
+
+### Multi-Stream Encoder: `generate_qr_video_multistream.py`
+
+Generates a video with multiple QR codes per frame for high-throughput transfer:
+
+1. **Parallel Streams**: Displays 2, 4, 6, 8, or 9 QR codes simultaneously
+2. **Grid Layout**: Automatic arrangement in optimal grid (2x1, 2x2, 3x2, 4x2, 3x3)
+3. **Increased Throughput**: Up to 400x faster than single-stream
+4. **Frame Repeat**: Optional frame repetition for improved reliability
+
+Supported grid configurations:
+- 1 stream: 1x1 (baseline)
+- 2 streams: 2x1 (horizontal)
+- 4 streams: 2x2 (recommended)
+- 6 streams: 3x2
+- 8 streams: 4x2 (high throughput)
+- 9 streams: 3x3 (maximum)
+
+See [BITRATE.md](BITRATE.md) for detailed throughput analysis.
 
 ### Decoder: `decode_qr_video.py`
 
@@ -169,6 +188,33 @@ Encoder options:
 | `-f, --fps`        | Frames per second                | 2           |
 | `-r, --resolution` | Video resolution                 | 720x720     |
 | `-o, --output`     | Output filename                  | output.mp4  |
+
+### Multi-Stream Encoding
+
+Generate a 4-stream (2x2 grid) video:
+
+```bash
+python src/generate_qr_video_multistream.py
+```
+
+Generate with 8 streams for maximum throughput:
+
+```bash
+python src/generate_qr_video_multistream.py -s 8 -c 500 -f 10
+```
+
+Multi-stream encoder options:
+
+| Option             | Description                       | Default                 |
+|--------------------|-----------------------------------|-------------------------|
+| `-t, --text`       | Text to encode                    | Lorem Ipsum             |
+| `-p, --paragraphs` | Number of Lorem Ipsum paragraphs  | 5                       |
+| `-c, --chunk-size` | Characters per QR code payload    | 400                     |
+| `-s, --streams`    | Number of parallel streams        | 4                       |
+| `-f, --fps`        | Frames per second                 | 5                       |
+| `-r, --resolution` | Video resolution                  | 1080x1080               |
+| `-o, --output`     | Output filename                   | output_multistream.mp4  |
+| `--repeat`         | Repeat each frame N times         | 1                       |
 
 ### Decoding
 
