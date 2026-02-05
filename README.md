@@ -12,6 +12,10 @@ This method enables:
 - One-way communication without network connectivity
 - Visual data encoding that can be recorded and processed later
 
+> [!WARNING]
+> This is a proof of concept. The protocol does not include encryption, so it is not secure for transmitting sensitive
+> data.
+
 The project includes both **encoding** (generating QR code videos) and **decoding** (extracting data from captured
 videos).
 
