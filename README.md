@@ -1,4 +1,4 @@
-# QR Code Video Data Transfer
+# QRT Data Transfer Protocol
 
 ## Concept
 
