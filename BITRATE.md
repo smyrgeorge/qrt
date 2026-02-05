@@ -206,21 +206,83 @@ Performance:
 ```
 
 **Pros**: Very high throughput
-**Cons**: Requires 4K display, careful camera positioning
+**Cons**: Requires large display, careful camera positioning
 
-### Strategy 5: Maximum Theoretical
+### Strategy 5: 9-Stream (3×3 Grid)
+
+Nine QR codes in a square grid.
+
+```
+┌─────────────────────────────────────────┐
+│  ┌─────────┐ ┌─────────┐ ┌─────────┐    │
+│  │  QR 0   │ │  QR 1   │ │  QR 2   │    │
+│  └─────────┘ └─────────┘ └─────────┘    │
+│  ┌─────────┐ ┌─────────┐ ┌─────────┐    │
+│  │  QR 3   │ │  QR 4   │ │  QR 5   │    │
+│  └─────────┘ └─────────┘ └─────────┘    │
+│  ┌─────────┐ ┌─────────┐ ┌─────────┐    │
+│  │  QR 6   │ │  QR 7   │ │  QR 8   │    │
+│  └─────────┘ └─────────┘ └─────────┘    │
+└─────────────────────────────────────────┘
+
+Configuration:
+  - Streams: 9
+  - Chunk size: 400 bytes each
+  - Frame rate: 15 FPS
+
+Performance:
+  - Per-frame payload: 3,600 bytes
+  - Throughput: 54,000 bytes/sec = 432 kbps
+  - Improvement: ~360× baseline
+```
+
+**Pros**: Square layout, good camera framing
+**Cons**: Requires good resolution display
+
+### Strategy 6: 12-Stream (4×3 Grid)
+
+Twelve QR codes for maximum throughput.
+
+```
+┌───────────────────────────────────────────────────┐
+│  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐  │
+│  │  QR 0   │ │  QR 1   │ │  QR 2   │ │  QR 3   │  │
+│  └─────────┘ └─────────┘ └─────────┘ └─────────┘  │
+│  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐  │
+│  │  QR 4   │ │  QR 5   │ │  QR 6   │ │  QR 7   │  │
+│  └─────────┘ └─────────┘ └─────────┘ └─────────┘  │
+│  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐  │
+│  │  QR 8   │ │  QR 9   │ │  QR 10  │ │  QR 11  │  │
+│  └─────────┘ └─────────┘ └─────────┘ └─────────┘  │
+└───────────────────────────────────────────────────┘
+
+Configuration:
+  - Streams: 12
+  - Chunk size: 400 bytes each
+  - Frame rate: 15 FPS
+
+Performance:
+  - Per-frame payload: 4,800 bytes
+  - Throughput: 72,000 bytes/sec = 576 kbps
+  - Improvement: ~480× baseline
+```
+
+**Pros**: Maximum supported throughput
+**Cons**: Requires 1080p+ display, good camera positioning
+
+### Strategy 7: Maximum Theoretical
 
 Pushing limits with large QR codes and high frame rate.
 
 ```
 Configuration:
-  - Streams: 9 (3×3 grid)
-  - Chunk size: 2,000 bytes (QR Version 35, Low ECC)
-  - Frame rate: 30 FPS
+  - Streams: 12 (4×3 grid)
+  - Chunk size: 600 bytes (QR Version 18, Medium ECC)
+  - Frame rate: 20 FPS
 
 Performance:
-  - Per-frame payload: 18,000 bytes
-  - Throughput: 540,000 bytes/sec = 4.3 Mbps
+  - Per-frame payload: 7,200 bytes
+  - Throughput: 144,000 bytes/sec = 1.15 Mbps
 ```
 
 **Note**: This is theoretical maximum. Practical limits include detection reliability, processing speed, and
@@ -301,11 +363,11 @@ Expected:         30,000 bytes/sec = 240 kbps
 ### For Maximum Speed (Optimal Conditions)
 
 ```
-Streams:          8 (4×2 grid)
-Chunk size:       600 bytes
-Frame rate:       20 FPS
-Error correction: Low
-Expected:         96,000 bytes/sec = 768 kbps
+Streams:          12 (4×3 grid)
+Chunk size:       400 bytes
+Frame rate:       15 FPS
+Error correction: Medium
+Expected:         72,000 bytes/sec = 576 kbps
 ```
 
 ## Real-World Performance Factors
@@ -336,6 +398,7 @@ Expected:         96,000 bytes/sec = 768 kbps
 | QRT (optimized)     | 40 kbps       | Yes          |
 | QRT (4-stream)      | 160-240 kbps  | Yes          |
 | QRT (8-stream)      | 480 kbps      | Yes          |
+| QRT (12-stream)     | 600-720 kbps  | Yes          |
 | USB 2.0             | 480 Mbps      | No           |
 | Bluetooth           | 2-3 Mbps      | No           |
 | WiFi Direct         | 250 Mbps      | No           |
@@ -347,15 +410,19 @@ standard hardware (screen + camera).
 
 ## Conclusion
 
-By implementing multi-stream parallel QR code transmission, we can improve throughput by **100-400×** over the baseline
+By implementing multi-stream parallel QR code transmission, we can improve throughput by **100-500×** over the baseline
 implementation:
 
-| Configuration    | Throughput | Transfer 1.5KB |
-|------------------|------------|----------------|
-| Baseline         | 1.2 kbps   | 10 seconds     |
-| Single optimized | 40 kbps    | 0.3 seconds    |
-| 4-stream         | 160 kbps   | 0.08 seconds   |
-| 8-stream         | 480 kbps   | 0.03 seconds   |
+| Configuration | Throughput | Transfer 1.5KB | Transfer 100KB |
+|---------------|------------|----------------|----------------|
+| Baseline      | 1.2 kbps   | 10 seconds     | 11 minutes     |
+| 1-stream opt  | 40 kbps    | 0.3 seconds    | 20 seconds     |
+| 4-stream      | 160 kbps   | 0.08 seconds   | 5 seconds      |
+| 8-stream      | 480 kbps   | 0.03 seconds   | 1.7 seconds    |
+| 12-stream     | 720 kbps   | 0.02 seconds   | 1.1 seconds    |
 
-The recommended configuration for most use cases is **4-stream (2×2 grid)** with **500-byte chunks** at **10-15 FPS**,
+The recommended configuration for most use cases is **4-stream (2×2 grid)** with **400-500 byte chunks** at **10-15 FPS
+**,
 providing a good balance of throughput (~200 kbps) and reliability.
+
+For maximum throughput with good equipment, **8-12 streams** can achieve speeds of **500-700 kbps**.
